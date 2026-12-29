@@ -14,7 +14,12 @@ output_file.parent.mkdir(parents=True, exist_ok=True)
 
 random.seed(42)
 
-participants = ["P001", "P002", "P003"]
+n_ptcps = 68
+participants = []
+for number in range (1,n_ptcps + 1):
+  participants.append(f"P{number:03d}")
+print(participants)
+print(len(participants))
 conditions = ["low", "high"]
 trials = []
 
@@ -46,3 +51,5 @@ with open(output_file, "w", newline="") as file:
   writer = csv.DictWriter(file, fieldnames=fieldnames)
   writer.writeheader()
   writer.writerows(trials)
+
+
