@@ -10,6 +10,7 @@ csv_file = project_folder/"data"/"synthetic_trials.csv"
 figures_folder = project_folder/"figures"
 figures_folder.mkdir(parents=True, exist_ok=True)
 figure_file = figures_folder/"paired_rt_plot.png"
+bar_figure_file = figures_folder/"cognitive_load_bar_plot.png"
 
 # Load synthetic data        
 df = pd.read_csv(csv_file)
@@ -223,7 +224,7 @@ assert np.isclose(p_value,paired_t_result.pvalue)
 print("\nPreprocessed paired t-test:")
 print("-"*27)
 print("t-statistic:", round(paired_t_result.statistic,3))
-print("p-value:", round(paired_t_result.pvalue,4))
+print(f"p-value: {paired_t_result.pvalue:.3e}")
 print("Degrees of freedom:", paired_t_result.df)
 print("Number of participants:", len(wide_paired_means))
 print("Mean cog-load effect:", round(paired_differences.mean(),2), "ms")
@@ -237,30 +238,73 @@ ci_lower = mean_load_effect - (t_critical)*sem_load_effect
 ci_upper = mean_load_effect + (t_critical)*sem_load_effect
 print("95% CI:", round(ci_lower,2), "to", round(ci_upper,2), "ms")
 
+# Calculate ptcp-weighted condition means and SEMs for visualization
+group_mean_low = wide_paired_means["low"].mean()
+group_mean_high = wide_paired_means["high"].mean()
+print("\n=== Bar values and SEMs ===")
+print("Group mean low-load RT:", round(group_mean_low, 2))
+print("Group mean high-load RT:", round(group_mean_high, 2))
+
+sem_low = wide_paired_means["low"].sem()
+sem_high = wide_paired_means["high"].sem()
+print("Low-load SEM", round(sem_low,2))
+print("High-load SEM", round(sem_high,2))
+
 # Visualize + save results
 plt.figure(figsize=(7,5))
 for participant in wide_paired_means.index:
     plt.plot(
-        ["low", "high"],
+        ["Low", "High"],
         [wide_paired_means.loc[participant, "low"],
          wide_paired_means.loc[participant, "high"],
         ],
-        label=participant,
+        alpha=0.3,
+        color="gray",
         marker="o",
-        linewidth=2
+        linewidth=1,
+        markersize=3
     )
+plt.plot(
+    ["Low","High"],
+    [group_mean_low, group_mean_high],
+    color="#f06291",
+    marker="o",
+    linewidth=3,
+    markersize=8,
+    label="Group mean"
+)#superimpose group means
 
-plt.title("Effect of cognitive load on reaction time")
-plt.xlabel("Condition")
-plt.ylabel("Reaction time (ms)")
+plt.title("Within-participant changes in reaction time")
+plt.xlabel("Cognitive load condition")
+plt.ylabel("Mean reaction time (ms)")
 plt.legend()
+plt.gca().spines["top"].set_visible(False)
+plt.gca().spines["right"].set_visible(False)
 plt.tight_layout()
 plt.savefig(figure_file, dpi=300)
-print("\n=== VISUALIZATION ===")
+print("\n=== VISUALIZATION 1 ===")
 print("Paired RT plot saved to:", figure_file)
-plt.show()
+plt.close()
 
+# Visualize group-level cog load effect + save results
+plt.figure(figsize=(7,5))
 
+plt.bar( 
+    ["Low", "High"],
+    [group_mean_low, group_mean_high],
+    color=["#e18aaa", "#f06291"],
+    width=0.25,
+    yerr=[sem_low, sem_high],
+    capsize=3
+)
 
-
-
+plt.xlabel("Cognitive Load Condition")
+plt.ylabel("Average reaction time (ms)")
+plt.title("Mean reaction time by cognitive load")
+plt.gca().spines["top"].set_visible(False)
+plt.gca().spines["right"].set_visible(False)
+plt.tight_layout()
+plt.savefig(bar_figure_file, dpi=300, bbox_inches="tight")
+print("\n=== VISUALIZATION 2 ===")
+print("Cognitive load bar plot saved to:", bar_figure_file)
+plt.close()
