@@ -14,7 +14,7 @@ this repository documents my development of independent python programming and s
 -build reproducible scientific analysis workflows for future projects
 
 ## current project: cognitive load and reaction time
-this project uses a synthetic dataset simulating a repeated-measures experiment examining reaction times under low and high cognitive load. the analysis compares mean reaction times between both cognitive load conditions using a paired-samples t-test to assess within-participant differences. the current dataset contains 3 simulated participants, each completing 3 trials per condition, for 18 trials total (to be iterated for larger samples/datasets later).
+this project uses a synthetic dataset simulating a repeated-measures experiment examining reaction times under low and high cognitive load. the analysis compares mean reaction times between both cognitive load conditions using a paired-samples t-test to assess within-participant differences. I started out with just 3 simulated participants establish/assess my analysis script --> the current illustrated dataset now contains 68 simulated participants, each completing 3 trials per condition, for 408 trials total. the analysis script can accommodate any variable sample size; n_ptcps can be modified to any positive integer.
 
 ## dataset + preprocessing
 synthetic data generated using Python and exported to csv
@@ -41,16 +41,16 @@ the following analyses were performed using pandas, NumPy, and SciPy:
 -Cohen's d effect size + 95% CI limits
 
 ## visualization
-a paired-line plot illustrating each participants' mean reaction times (in ms) across the two cognitive-load conditions was generated using Matplotlib
+a paired-line plot illustrating each participants' mean reaction times (in ms) across the two cognitive-load conditions + a bar graph illustrating the average of all participant means in each condition were generated using Matplotlib
+
+averaging all retained trials gives a difference of 172.74 ms. participants with more correct trials contribute more to that calculation. for the paired analysis, I calculated each participant’s high-load mean minus their low-load mean, then averaged those differences; this gives everyone equal weight and yields 173.02 ms.
+
+the two-sided paired-samples test gave t(66) = 28.76, p < .001, with Cohen’s d<sub>z</sub> = 3.51. the script checks the manually calculated t statistic and p value against SciPy. the 95% confidence interval above describes the mean paired difference.
 
 ![Paired RT plot](figures/paired_rt_plot.png)
+![Cognitive load bar plot](figures/cognitive_load_bar_plot.png)
 
-## simulated results
-after simulating a differential effect between high-load and low-load reaction times, resulting synthetic data show higher mean reaction times under high cognitive load with an average within-participant difference of approx. 212 ms (95% CI = [140.39, 284.390] ms). a paired-samples t-test returned a p-value of approx. 0.006, with t(2) = 12.692.
-
-after simulating an incorrect trial in the dataset, the final preprocessed dataset retained 17 of 18 simulated trials across all participants.
-
-results are purely illustrative! the concluded effect was intentionally built into the code + sample size is way too small to support any meaningful empirical conclusions if the data was real.
+results are purely illustrative! the concluded effect was intentionally built into the code to simulate the analyses that would be required for a statistically significant dataset!
 
 ## tools and libraries
 -Python
@@ -67,9 +67,9 @@ results are purely illustrative! the concluded effect was intentionally built in
 this project uses independently developed code and synthetic datasets (no confidential research data from my, or other, thesis projects).
 
 ## status
-[complete]
+[complete (updated)]
 
-future development will introduce larger dataset iterations + additional visualization methods
+introduced larger dataset iterations + additional visualization methods
 
 ## running the project
 
@@ -82,4 +82,4 @@ run scripts in this order:
 1. `python3 src/generate_data.py`
 2. `python3 src/analyze_rt.py`
 
-1 = generate synthetic dataset and saves to `data/synthetic_trials.csv`, 2 = do statistical analyses + save plot in `figures/`
+1 = generate synthetic dataset and saves to `data/synthetic_trials.csv`, 2 = do statistical analyses + save plots in `figures/`
