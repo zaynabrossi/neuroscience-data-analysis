@@ -14,7 +14,7 @@ this repository documents my development of independent python programming and s
 -build reproducible scientific analysis workflows for future projects
 
 ## current project: cognitive load and reaction time
-this project uses a synthetic dataset simulating a repeated-measures experiment examining reaction times under low and high cognitive load. the analysis compares mean reaction times between both cognitive load conditions using a paired-samples t-test to assess within-participant differences. I started out with just 3 simulated participants establish/assess my analysis script --> the current illustrated dataset now contains 68 simulated participants, each completing 3 trials per condition, for 408 trials total. the analysis script can accommodate any variable sample size; n_ptcps can be modified to any positive integer.
+this project uses a synthetic dataset simulating a repeated-measures experiment examining reaction times under low and high cognitive load. the analysis compares mean reaction times between both cognitive load conditions using a paired-samples t-test to assess within-participant differences. I started out with just 3 simulated participants establish/assess my analysis script --> the current illustrated dataset now contains 68 simulated participants, each completing 3 trials per condition, for 408 trials total. the sample size can be changed with n_ptcps; the paired t-test needs at least 2 participants with usable trials in both conditions.
 
 ## dataset + preprocessing
 synthetic data generated using Python and exported to csv
