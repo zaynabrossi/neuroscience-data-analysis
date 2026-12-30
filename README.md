@@ -1,85 +1,49 @@
-# neuroscience-data-analysis
-independent mini-project exploring data analysis + visualization + reproducible research
+# Cognitive load and reaction time
 
-## about
-this repository documents my development of independent python programming and scientific data analysis skills. as an undergraduate neuroscience researcher, I am interested in applying computational methods to investigate questions about brain function and human behaviour.
+for my first Python project, i wanted to practise building a typical behavioural neuroscience workflow, from cleaning trial data to comparing responses across conditions.
 
-## goals
--develop proficiency in python 
+the idea came from the analysis script i use for my honours thesis on cognitive load and spatial working memory. i wrote a simpler example in Python to compare reaction times for a synthetic sample of participants performing an interactive task under low and high cognitive load. all data are simulated, and the project contains no thesis code.
 
--learn to organize, process, and visualize hypothetical experimental data
+## simulated task
 
--apply statistical methods to neuroscience-adjacent datasets
+each simulated participant completes three trials under low cognitive load and three under high cognitive load. the [data generator](src/generate_data.py) saves one row per trial with the participant ID, trial number, condition, reaction time (ms) and response accuracy.
 
--build reproducible scientific analysis workflows for future projects
+i started with 3 simulated participants to test the script, then increased the sample to 68.
 
-## current project: cognitive load and reaction time
-this project uses a synthetic dataset simulating a repeated-measures experiment examining reaction times under low and high cognitive load. the analysis compares mean reaction times between both cognitive load conditions using a paired-samples t-test to assess within-participant differences. I started out with just 3 simulated participants to establish/assess my analysis script --> the current illustrated dataset now contains 68 simulated participants, each completing 3 trials per condition, for 408 trials total. the sample size can be changed with n_ptcps; the paired t-test needs at least 2 participants with usable trials in both conditions.
+## analysis workflow
 
-## dataset + preprocessing
-synthetic data generated using Python and exported to csv
+1. **Check data quality.** looks for missing values, summarizes accuracy by condition and flags reaction times outside 200 - 1,000 ms.
+2. **Filter trials.** keeps correct responses within that window and counts how many trials remain for each participant in each condition.
+3. **Calculate participant means.** includes participants with at least one usable trial in both conditions. calculates each person’s mean reaction time under low and high load.
+4. **Compare conditions.** subtracts each participant’s low-load mean from their high-load mean. runs a paired-samples *t*-test and calculate Cohen’s *d*<sub>z</sub> and a 95% confidence interval for the mean difference.
+5. **Visualize the results.** plots individual changes and summarizes the group means for each condition.
 
-each trial includes a participant ID, trial number, cog-load condition, reaction time in ms, and response accuracy
+## example output
 
-the pipeline inspects data for missing values and reports response accuracy, flags reaction times outside a predefined validity window, excludes invalid reaction times and incorrect trials from the primary analysis, reports exclusions and retention rates, and checks that participants have retained observations in both conditions before paired comparisons
+of 408 simulated trials, 48 had incorrect responses. One participant had no correct high-load trials, so i excluded their three remaining low-load trials from the paired comparison. That left **357 trials from 67 participants**.
 
-## analysis
-the following analyses were performed using pandas, NumPy, and SciPy:
+![Paired reaction times under low and high cognitive load](figures/paired_rt_plot.png)
 
--trial-level data generation + csv export
+each grey line connects one participant’s two means. the pink line shows the group average. the [bar plot](figures/cognitive_load_bar_plot.png) shows the same group means with error bars of ±1 standard error.
 
--data loading, filtering, and descriptive statistic presentation
-
--aggregation of participant-level data + within-participant comparisons
-
--standard deviation + standard error calculations
-
--paired-samples t-testing
-
--manual verification of stats against SciPy implementation
-
--Cohen's d effect size + 95% CI limits
-
-## visualization
-a paired-line plot illustrating each participants' mean reaction times (in ms) across the two cognitive-load conditions + a bar graph illustrating the average of all participant means in each condition were generated using Matplotlib
-
-averaging all retained trials gives a difference of 172.74 ms. participants with more correct trials contribute more to that calculation. for the paired analysis, I calculated each participant’s high-load mean minus their low-load mean, then averaged those differences; this gives everyone equal weight and yields 173.02 ms.
-
-the two-sided paired-samples test gave t(66) = 28.76, p < .001, with Cohen’s d<sub>z</sub> = 3.51. the script checks the manually calculated t statistic and p value against SciPy. the 95% confidence interval above describes the mean paired difference.
-
-![Paired RT plot](figures/paired_rt_plot.png)
-![Cognitive load bar plot](figures/cognitive_load_bar_plot.png)
-
-results are purely illustrative! the concluded effect was intentionally built into the code to simulate the analyses that would be required for a statistically significant dataset!
-
-## tools and libraries
--Python
-
--pandas
-
--NumPy
-
--SciPy
-
--Matplotlib
-
-## data + academic integrity
-this project uses independently developed code and synthetic datasets (no confidential research data from my, or other, thesis projects).
-
-## status
-[complete (updated)]
-
-introduced larger dataset iterations + additional visualization methods
+the mean within-participant difference across conditions was 173.02 ms (95% CI 161.00-185.03 ms). i intentionally programmed slower responses into the high-load condition, so this result illustrates how the analysis works. estimating the effect in real participants would require experimental data.
 
 ## running the project
 
-install required libraries:
+install the [dependencies](requirements.txt) and run both scripts in order from the repository folder. the first script generates [the trial data](data/synthetic_trials.csv) using a fixed random seed. the [analysis script](src/analyze_rt.py) prints the results and saves both plots in `figures/`.
 
-  python3 -m pip install -r requirements.txt
+**macOS / Linux**
 
-run scripts in this order:
+```bash
+python3 -m pip install -r requirements.txt
+python3 src/generate_data.py
+python3 src/analyze_rt.py
+```
 
-1. `python3 src/generate_data.py`
-2. `python3 src/analyze_rt.py`
+**Windows (PowerShell)**
 
-1 = generate synthetic dataset and saves to `data/synthetic_trials.csv`, 2 = do statistical analyses + save plots in `figures/`
+```powershell
+py -m pip install -r requirements.txt
+py src/generate_data.py
+py src/analyze_rt.py
+```
